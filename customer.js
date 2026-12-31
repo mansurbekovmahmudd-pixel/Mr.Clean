@@ -36,6 +36,14 @@ document.querySelector("#logoutBtn").addEventListener("click", async () => {
 async function loadProfile(user) {
   const { data } = await mrcleanClient.from("profiles").select("*").eq("id", user.id).maybeSingle();
   profile = data || { id: user.id, email: user.email, full_name: user.user_metadata?.full_name || user.email };
+  if (profile.role === "admin") {
+    await mrcleanClient.auth.signOut();
+    profile = null;
+    loginScreen.hidden = false;
+    customerApp.hidden = true;
+    loginError.textContent = "Admin akkaunti mijoz paneliga kirishi mumkin emas.";
+    return false;
+  }
   if (!profile.phone) {
     const phone = window.prompt("Telefon raqamingizni kiriting (+998...):");
     if (phone?.trim()) {
@@ -50,6 +58,7 @@ async function loadProfile(user) {
   document.querySelector("#welcomeName").textContent = (profile.full_name || profile.email).split(" ")[0];
   document.querySelector("#customerEmail").textContent = profile.email || user.email;
   document.querySelector("#avatar").src = profile.avatar_url || "";
+  return true;
 }
 
 async function loadOrders() {
@@ -186,15 +195,19 @@ async function init() {
   }
   const { data } = await mrcleanClient.auth.getSession();
   if (data.session) {
-    await loadProfile(data.session.user);
-    showCustomer();
-    loadOrders();
+    const allowed = await loadProfile(data.session.user);
+    if (allowed) {
+      showCustomer();
+      loadOrders();
+    }
   }
   mrcleanClient.auth.onAuthStateChange(async (_, session) => {
     if (session) {
-      await loadProfile(session.user);
-      showCustomer();
-      loadOrders();
+      const allowed = await loadProfile(session.user);
+      if (allowed) {
+        showCustomer();
+        loadOrders();
+      }
     }
   });
 }
