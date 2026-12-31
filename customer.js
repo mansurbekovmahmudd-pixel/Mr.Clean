@@ -1,4 +1,4 @@
-const supabase = window.mrcleanSupabase;
+const mrcleanClient = window.mrcleanSupabase;
 const loginScreen = document.querySelector("#loginScreen");
 const customerApp = document.querySelector("#customerApp");
 const loginError = document.querySelector("#loginError");
@@ -17,11 +17,11 @@ function showCustomer() {
 
 document.querySelector("#googleLogin").addEventListener("click", async () => {
   loginError.textContent = "";
-  if (!supabase) {
+  if (!mrcleanClient) {
     loginError.textContent = "Supabase config ulanmagan.";
     return;
   }
-  const { error } = await supabase.auth.signInWithOAuth({
+  const { error } = await mrcleanClient.auth.signInWithOAuth({
     provider: "google",
     options: { redirectTo: window.location.href }
   });
@@ -29,12 +29,12 @@ document.querySelector("#googleLogin").addEventListener("click", async () => {
 });
 
 document.querySelector("#logoutBtn").addEventListener("click", async () => {
-  await supabase.auth.signOut();
+  await mrcleanClient.auth.signOut();
   location.reload();
 });
 
 async function loadProfile(user) {
-  const { data } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle();
+  const { data } = await mrcleanClient.from("profiles").select("*").eq("id", user.id).maybeSingle();
   profile = data || { id: user.id, email: user.email, full_name: user.user_metadata?.full_name || user.email };
   document.querySelector("#customerName").textContent = profile.full_name || profile.email;
   document.querySelector("#welcomeName").textContent = (profile.full_name || profile.email).split(" ")[0];
@@ -43,7 +43,7 @@ async function loadProfile(user) {
 }
 
 async function loadOrders() {
-  const { data, error } = await supabase.from("orders").select("*").order("created_at", { ascending: false });
+  const { data, error } = await mrcleanClient.from("orders").select("*").order("created_at", { ascending: false });
   if (error) {
     ordersList.innerHTML = `<small>${error.message}</small>`;
     return;
@@ -71,7 +71,7 @@ async function selectOrder(order) {
 }
 
 async function loadMessages() {
-  const { data } = await supabase.from("messages").select("*").eq("order_id", selectedOrder.id).order("created_at");
+  const { data } = await mrcleanClient.from("messages").select("*").eq("order_id", selectedOrder.id).order("created_at");
   await renderMessages(data || []);
 }
 
@@ -90,13 +90,13 @@ async function renderMessages(data) {
 }
 
 async function awaitImageUrl(path) {
-  const { data } = await supabase.storage.from("mrclean-images").createSignedUrl(path, 3600);
+  const { data } = await mrcleanClient.storage.from("mrclean-images").createSignedUrl(path, 3600);
   return data?.signedUrl || "";
 }
 
 function subscribeMessages() {
-  if (messageChannel) supabase.removeChannel(messageChannel);
-  messageChannel = supabase.channel(`messages-${selectedOrder.id}`)
+  if (messageChannel) mrcleanClient.removeChannel(messageChannel);
+  messageChannel = mrcleanClient.channel(`messages-${selectedOrder.id}`)
     .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: `order_id=eq.${selectedOrder.id}` }, () => loadMessages())
     .subscribe();
 }
@@ -106,7 +106,7 @@ document.querySelector("#chatForm").addEventListener("submit", async (event) => 
   const input = document.querySelector("#chatInput");
   const body = input.value.trim();
   if (!body || !selectedOrder) return;
-  await supabase.from("messages").insert({ order_id: selectedOrder.id, sender_id: profile.id, sender_role: "customer", body });
+  await mrcleanClient.from("messages").insert({ order_id: selectedOrder.id, sender_id: profile.id, sender_role: "customer", body });
   input.value = "";
 });
 
@@ -114,13 +114,13 @@ document.querySelector("#chatImage").addEventListener("change", async (event) =>
   const file = event.target.files[0];
   if (!file || !selectedOrder) return;
   const path = `${profile.id}/${selectedOrder.id}/chat-${Date.now()}-${file.name}`;
-  const { error } = await supabase.storage.from("mrclean-images").upload(path, file);
-  if (!error) await supabase.from("messages").insert({ order_id: selectedOrder.id, sender_id: profile.id, sender_role: "customer", image_path: path });
+  const { error } = await mrcleanClient.storage.from("mrclean-images").upload(path, file);
+  if (!error) await mrcleanClient.from("messages").insert({ order_id: selectedOrder.id, sender_id: profile.id, sender_role: "customer", image_path: path });
   event.target.value = "";
 });
 
 async function loadImages() {
-  const { data } = await supabase.from("order_images").select("*").eq("order_id", selectedOrder.id).order("created_at");
+  const { data } = await mrcleanClient.from("order_images").select("*").eq("order_id", selectedOrder.id).order("created_at");
   const grid = document.querySelector("#imageGrid");
   grid.innerHTML = "";
   for (const image of data || []) {
@@ -135,12 +135,12 @@ async function loadImages() {
 document.querySelector("#orderImages").addEventListener("change", async (event) => {
   if (!selectedOrder) return;
   const files = [...event.target.files].slice(0, 5);
-  const { count } = await supabase.from("order_images").select("*", { count: "exact", head: true }).eq("order_id", selectedOrder.id);
+  const { count } = await mrcleanClient.from("order_images").select("*", { count: "exact", head: true }).eq("order_id", selectedOrder.id);
   const available = Math.max(0, 5 - (count || 0));
   for (const file of files.slice(0, available)) {
     const path = `${profile.id}/${selectedOrder.id}/${Date.now()}-${file.name}`;
-    const { error } = await supabase.storage.from("mrclean-images").upload(path, file);
-    if (!error) await supabase.from("order_images").insert({ order_id: selectedOrder.id, customer_id: profile.id, storage_path: path, kind: "customer" });
+    const { error } = await mrcleanClient.storage.from("mrclean-images").upload(path, file);
+    if (!error) await mrcleanClient.from("order_images").insert({ order_id: selectedOrder.id, customer_id: profile.id, storage_path: path, kind: "customer" });
   }
   await loadImages();
   event.target.value = "";
@@ -151,7 +151,7 @@ document.querySelectorAll("[data-close-order]").forEach((button) => button.addEv
 orderForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const data = new FormData(orderForm);
-  const { error } = await supabase.from("orders").insert({
+  const { error } = await mrcleanClient.from("orders").insert({
     customer_id: profile.id,
     phone: data.get("phone").trim(),
     service: data.get("service"),
@@ -170,17 +170,17 @@ function formatDate(value) { return new Date(value).toLocaleDateString("uz-UZ", 
 function statusText(value) { return ({ waiting_admin:"Admin tasdiqlashini kutmoqda", waiting_customer:"Admin javobini kutmoqda", washing:"Yuvilish jarayonida", ready:"Tayyor", picked_up:"Olib ketildi" }[value] || value); }
 
 async function init() {
-  if (!supabase) {
+  if (!mrcleanClient) {
     loginError.textContent = "Supabase config ulanmagan.";
     return;
   }
-  const { data } = await supabase.auth.getSession();
+  const { data } = await mrcleanClient.auth.getSession();
   if (data.session) {
     await loadProfile(data.session.user);
     showCustomer();
     loadOrders();
   }
-  supabase.auth.onAuthStateChange(async (_, session) => {
+  mrcleanClient.auth.onAuthStateChange(async (_, session) => {
     if (session) {
       await loadProfile(session.user);
       showCustomer();

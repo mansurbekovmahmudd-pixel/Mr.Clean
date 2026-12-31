@@ -1,4 +1,4 @@
-const supabase = window.mrcleanSupabase;
+const mrcleanClient = window.mrcleanSupabase;
 const loginFormSupabase = document.querySelector("#loginForm");
 const loginErrorSupabase = document.querySelector("#loginError");
 const loginScreenSupabase = document.querySelector("#loginScreen");
@@ -22,14 +22,14 @@ loginFormSupabase.addEventListener("submit", async (event) => {
   const login = document.querySelector("#loginName").value.trim();
   const password = document.querySelector("#loginPassword").value;
   const email = login === "mrclean" ? "mrclean@mrclean.local" : login;
-  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  const { data, error } = await mrcleanClient.auth.signInWithPassword({ email, password });
   if (error) {
     loginErrorSupabase.textContent = "Login yoki parol noto‘g‘ri.";
     return;
   }
-  const { data: profile } = await supabase.from("profiles").select("role").eq("id", data.user.id).maybeSingle();
+  const { data: profile } = await mrcleanClient.from("profiles").select("role").eq("id", data.user.id).maybeSingle();
   if (profile?.role !== "admin") {
-    await supabase.auth.signOut();
+    await mrcleanClient.auth.signOut();
     loginErrorSupabase.textContent = "Admin huquqi yo‘q.";
     return;
   }
@@ -37,7 +37,7 @@ loginFormSupabase.addEventListener("submit", async (event) => {
 });
 
 document.querySelector("#logoutBtn").addEventListener("click", async () => {
-  await supabase.auth.signOut();
+  await mrcleanClient.auth.signOut();
   location.reload();
 });
 
@@ -61,17 +61,17 @@ function formatDate(value) {
 
 async function signedUrl(path) {
   if (!path) return "";
-  const { data } = await supabase.storage.from("mrclean-images").createSignedUrl(path, 3600);
+  const { data } = await mrcleanClient.storage.from("mrclean-images").createSignedUrl(path, 3600);
   return data?.signedUrl || "";
 }
 
 async function renderAll() {
   const [{ data: orders }, { data: services }, { data: prices }, { data: settings }, { data: profiles }] = await Promise.all([
-    supabase.from("orders").select("*").order("created_at", { ascending:false }),
-    supabase.from("services").select("*").order("created_at"),
-    supabase.from("prices").select("*").order("created_at"),
-    supabase.from("settings").select("*").eq("key", "site").maybeSingle(),
-    supabase.from("profiles").select("id,email,full_name,google_sub")
+    mrcleanClient.from("orders").select("*").order("created_at", { ascending:false }),
+    mrcleanClient.from("services").select("*").order("created_at"),
+    mrcleanClient.from("prices").select("*").order("created_at"),
+    mrcleanClient.from("settings").select("*").eq("key", "site").maybeSingle(),
+    mrcleanClient.from("profiles").select("id,email,full_name,google_sub")
   ]);
   renderDashboard(orders || [], services || []);
   renderOrders(orders || []);
@@ -99,12 +99,12 @@ function renderOrders(orders) {
     <tr><td>${i+1}</td><td><strong>${escapeHtml(o.phone || "-")}</strong></td><td>${escapeHtml(o.phone || "-")}</td><td>${escapeHtml(o.service)}</td><td><small>${escapeHtml(o.customer_note)}</small></td><td><select class="status-select" data-id="${o.id}">${["waiting_admin","waiting_customer","washing","ready","picked_up"].map((s) => `<option value="${s}" ${o.status===s?"selected":""}>${statusText(s)}</option>`).join("")}</select></td><td>${formatDate(o.created_at)}</td><td><button class="table-action danger" data-delete-order="${o.id}">O‘chirish</button></td></tr>
   `).join("") || '<tr><td colspan="8">Buyurtmalar yo‘q.</td></tr>';
   document.querySelectorAll(".status-select").forEach((select) => select.addEventListener("change", async () => {
-    await supabase.from("orders").update({ status: select.value, updated_at:new Date().toISOString() }).eq("id", select.dataset.id);
+    await mrcleanClient.from("orders").update({ status: select.value, updated_at:new Date().toISOString() }).eq("id", select.dataset.id);
     renderAll();
   }));
   document.querySelectorAll("[data-delete-order]").forEach((button) => button.addEventListener("click", async () => {
     if (confirm("Buyurtmani o‘chirish?")) {
-      await supabase.from("orders").delete().eq("id", button.dataset.deleteOrder);
+      await mrcleanClient.from("orders").delete().eq("id", button.dataset.deleteOrder);
       renderAll();
     }
   }));
@@ -125,12 +125,12 @@ function renderCustomers(orders, profiles) {
 
 function renderServices(services) {
   document.querySelector("#servicesTable").innerHTML = services.map((s,i) => `<tr><td>${i+1}</td><td><strong>${escapeHtml(s.name)}</strong></td><td>${escapeHtml(s.description)}</td><td><button class="table-action danger" data-delete-service="${s.id}">O‘chirish</button></td></tr>`).join("") || '<tr><td colspan="4">Xizmatlar yo‘q.</td></tr>';
-  document.querySelectorAll("[data-delete-service]").forEach((b) => b.addEventListener("click", async () => { await supabase.from("services").delete().eq("id", b.dataset.deleteService); renderAll(); }));
+  document.querySelectorAll("[data-delete-service]").forEach((b) => b.addEventListener("click", async () => { await mrcleanClient.from("services").delete().eq("id", b.dataset.deleteService); renderAll(); }));
 }
 
 function renderPrices(prices) {
   document.querySelector("#pricesTable").innerHTML = prices.map((p,i) => `<tr><td>${i+1}</td><td><strong>${escapeHtml(p.name)}</strong></td><td>${escapeHtml(p.price)}</td><td><button class="table-action danger" data-delete-price="${p.id}">O‘chirish</button></td></tr>`).join("") || '<tr><td colspan="4">Narxlar yo‘q.</td></tr>';
-  document.querySelectorAll("[data-delete-price]").forEach((b) => b.addEventListener("click", async () => { await supabase.from("prices").delete().eq("id", b.dataset.deletePrice); renderAll(); }));
+  document.querySelectorAll("[data-delete-price]").forEach((b) => b.addEventListener("click", async () => { await mrcleanClient.from("prices").delete().eq("id", b.dataset.deletePrice); renderAll(); }));
 }
 
 async function renderWorkflow(orders) {
@@ -138,18 +138,18 @@ async function renderWorkflow(orders) {
   const washing = orders.filter((o) => o.status === "washing");
   const ready = orders.filter((o) => o.status === "ready");
   const waitingRows = await Promise.all(waiting.map(async (o,i) => {
-    const { data: images } = await supabase.from("order_images").select("storage_path").eq("order_id", o.id);
+    const { data: images } = await mrcleanClient.from("order_images").select("storage_path").eq("order_id", o.id);
     const urls = await Promise.all((images || []).map((x) => signedUrl(x.storage_path)));
     return `<tr><td>${i+1}</td><td>${escapeHtml(o.phone || "-")}</td><td>${escapeHtml(o.service)}</td><td>${escapeHtml(o.customer_note)}</td><td>${urls.map((u) => u ? `<img class="image-thumb" src="${u}" alt="Rasm">` : "").join("")}</td><td><button class="table-action status-action" data-drop="${o.id}">Kiyim tashlab ketdi</button></td></tr>`;
   }));
   document.querySelector("#waitingOrdersTable").innerHTML = waitingRows.join("") || '<tr><td colspan="6">Kutayotgan mijozlar yo‘q.</td></tr>';
   document.querySelectorAll("[data-drop]").forEach((b) => b.addEventListener("click", async () => {
-    await supabase.from("orders").update({ status:"washing", updated_at:new Date().toISOString() }).eq("id", b.dataset.drop);
+    await mrcleanClient.from("orders").update({ status:"washing", updated_at:new Date().toISOString() }).eq("id", b.dataset.drop);
     renderAll();
   }));
   document.querySelector("#washingOrdersTable").innerHTML = washing.map((o,i) => `<tr><td>${i+1}</td><td>${escapeHtml(o.phone || "-")}</td><td>${escapeHtml(o.service)}</td><td>${escapeHtml(o.phone || "-")}</td><td><button class="table-action status-action" data-ready="${o.id}">Tayyor</button></td></tr>`).join("") || '<tr><td colspan="5">Yuvish jarayonida buyurtmalar yo‘q.</td></tr>';
   document.querySelectorAll("[data-ready]").forEach((b) => b.addEventListener("click", async () => {
-    await supabase.from("orders").update({ status:"ready", updated_at:new Date().toISOString() }).eq("id", b.dataset.ready);
+    await mrcleanClient.from("orders").update({ status:"ready", updated_at:new Date().toISOString() }).eq("id", b.dataset.ready);
     renderAll();
   }));
   document.querySelector("#readyOrdersTable").innerHTML = ready.map((o,i) => `<tr><td>${i+1}</td><td>${escapeHtml(o.phone || "-")}</td><td>${escapeHtml(o.service)}</td><td>${o.price ? escapeHtml(o.price) : "-"}</td><td><button class="table-action status-action" data-price="${o.id}">Narx belgilash</button><button class="table-action" data-picked="${o.id}">Olib ketildi</button></td></tr>`).join("") || '<tr><td colspan="5">Tayyor buyurtmalar yo‘q.</td></tr>';
@@ -157,14 +157,14 @@ async function renderWorkflow(orders) {
     const price = prompt("Narxni kiriting (so‘m):");
     if (!price) return;
     const order = ready.find((x) => x.id === b.dataset.price);
-    await supabase.from("orders").update({ price:Number(price), updated_at:new Date().toISOString() }).eq("id", order.id);
-    await supabase.from("messages").insert({ order_id:order.id, sender_id:(await supabase.auth.getUser()).data.user.id, sender_role:"admin", body:`Kiyimingizni ${price} so‘mga yuvishni taklif qilaman.` });
+    await mrcleanClient.from("orders").update({ price:Number(price), updated_at:new Date().toISOString() }).eq("id", order.id);
+    await mrcleanClient.from("messages").insert({ order_id:order.id, sender_id:(await mrcleanClient.auth.getUser()).data.user.id, sender_role:"admin", body:`Kiyimingizni ${price} so‘mga yuvishni taklif qilaman.` });
     renderAll();
   }));
   document.querySelectorAll("[data-picked]").forEach((b) => b.addEventListener("click", async () => {
     const order = ready.find((x) => x.id === b.dataset.picked);
-    await supabase.from("orders").update({ status:"picked_up", updated_at:new Date().toISOString() }).eq("id", order.id);
-    if (order.price) await supabase.from("payments").insert({ order_id:order.id, amount:order.price, status:"paid" });
+    await mrcleanClient.from("orders").update({ status:"picked_up", updated_at:new Date().toISOString() }).eq("id", order.id);
+    if (order.price) await mrcleanClient.from("payments").insert({ order_id:order.id, amount:order.price, status:"paid" });
     renderAll();
   }));
 }
@@ -177,7 +177,7 @@ async function renderChat(orders) {
 
 async function loadChat(order) {
   currentChatOrder = order;
-  const { data } = await supabase.from("messages").select("*").eq("order_id", order.id).order("created_at");
+  const { data } = await mrcleanClient.from("messages").select("*").eq("order_id", order.id).order("created_at");
   document.querySelector("#chatMessages").innerHTML = (data || []).map((m) => `<div class="message ${m.sender_role==="admin"?"me":""}">${escapeHtml(m.body || "")}${m.image_path?`<br><small>Rasm yuborilgan</small>`:""}</div>`).join("");
 }
 
@@ -185,14 +185,14 @@ document.querySelector("#chatForm").addEventListener("submit", async (event) => 
   event.preventDefault();
   const input = document.querySelector("#chatInput");
   if (!currentChatOrder || !input.value.trim()) return;
-  const user = (await supabase.auth.getUser()).data.user;
-  await supabase.from("messages").insert({ order_id:currentChatOrder.id, sender_id:user.id, sender_role:"admin", body:input.value.trim() });
+  const user = (await mrcleanClient.auth.getUser()).data.user;
+  await mrcleanClient.from("messages").insert({ order_id:currentChatOrder.id, sender_id:user.id, sender_role:"admin", body:input.value.trim() });
   input.value = "";
   loadChat(currentChatOrder);
 });
 
 async function renderReports() {
-  const { data } = await supabase.from("payments").select("amount,created_at").eq("status","paid");
+  const { data } = await mrcleanClient.from("payments").select("amount,created_at").eq("status","paid");
   const now = Date.now();
   const sums = [7,30,180,365].map((days) => (data || []).filter((p) => new Date(p.created_at).getTime() >= now-days*86400000).reduce((sum,p) => sum+Number(p.amount),0));
   ["#reportWeek","#reportMonth","#report6Month","#reportYear"].forEach((id,i) => document.querySelector(id).textContent = sums[i].toLocaleString("uz-UZ"));
@@ -215,10 +215,10 @@ document.querySelector("#settingsForm").addEventListener("submit", async (event)
   const file = event.target.brandImage.files[0];
   if (file) {
     const path = `branding/brand-${Date.now()}-${file.name}`;
-    const { error } = await supabase.storage.from("mrclean-images").upload(path, file);
+    const { error } = await mrcleanClient.storage.from("mrclean-images").upload(path, file);
     if (!error) value.brandImage = path;
   }
-  await supabase.from("settings").upsert({ key:"site", value, updated_at:new Date().toISOString() });
+  await mrcleanClient.from("settings").upsert({ key:"site", value, updated_at:new Date().toISOString() });
   document.querySelector("#settingsStatus").textContent = "Sozlamalar saqlandi.";
 });
 
@@ -226,7 +226,7 @@ document.querySelector("#addService").addEventListener("click", async () => {
   const name = prompt("Xizmat nomi:");
   if (!name) return;
   const description = prompt("Xizmat tavsifi:");
-  await supabase.from("services").insert({ name, description });
+  await mrcleanClient.from("services").insert({ name, description });
   renderAll();
 });
 
@@ -234,30 +234,30 @@ document.querySelector("#addPrice").addEventListener("click", async () => {
   const name = prompt("Xizmat nomi:");
   if (!name) return;
   const price = prompt("Narx:");
-  await supabase.from("prices").insert({ name, price });
+  await mrcleanClient.from("prices").insert({ name, price });
   renderAll();
 });
 
 document.querySelector("#clearOrders").addEventListener("click", async () => {
   if (!confirm("Barcha buyurtmalarni o‘chirish?")) return;
-  await supabase.from("orders").delete().neq("id", "00000000-0000-0000-0000-000000000000");
+  await mrcleanClient.from("orders").delete().neq("id", "00000000-0000-0000-0000-000000000000");
   renderAll();
 });
 
 async function init() {
-  if (!supabase) return;
-  const { data } = await supabase.auth.getSession();
+  if (!mrcleanClient) return;
+  const { data } = await mrcleanClient.auth.getSession();
   if (data.session) {
-    const { data: profile } = await supabase.from("profiles").select("role").eq("id", data.session.user.id).maybeSingle();
+    const { data: profile } = await mrcleanClient.from("profiles").select("role").eq("id", data.session.user.id).maybeSingle();
     if (profile?.role === "admin") showApp();
   }
-  supabase.auth.onAuthStateChange(async (_, session) => {
+  mrcleanClient.auth.onAuthStateChange(async (_, session) => {
     if (session) {
-      const { data: profile } = await supabase.from("profiles").select("role").eq("id", session.user.id).maybeSingle();
+      const { data: profile } = await mrcleanClient.from("profiles").select("role").eq("id", session.user.id).maybeSingle();
       if (profile?.role === "admin") showApp();
     }
   });
-  realtimeChannel = supabase.channel("admin-realtime")
+  realtimeChannel = mrcleanClient.channel("admin-realtime")
     .on("postgres_changes", { event:"*", schema:"public", table:"orders" }, () => renderAll())
     .on("postgres_changes", { event:"INSERT", schema:"public", table:"messages" }, () => {
       renderAll();
