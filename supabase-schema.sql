@@ -21,6 +21,7 @@ create table if not exists public.profiles (
   email text,
   full_name text,
   avatar_url text,
+  phone text,
   google_sub text unique,
   role public.mrclean_role not null default 'customer',
   created_at timestamptz not null default now(),

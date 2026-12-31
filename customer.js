@@ -36,6 +36,16 @@ document.querySelector("#logoutBtn").addEventListener("click", async () => {
 async function loadProfile(user) {
   const { data } = await mrcleanClient.from("profiles").select("*").eq("id", user.id).maybeSingle();
   profile = data || { id: user.id, email: user.email, full_name: user.user_metadata?.full_name || user.email };
+  if (!profile.phone) {
+    const phone = window.prompt("Telefon raqamingizni kiriting (+998...):");
+    if (phone?.trim()) {
+      profile.phone = phone.trim();
+      await mrcleanClient.from("profiles").update({ phone: profile.phone, updated_at: new Date().toISOString() }).eq("id", user.id);
+    }
+  }
+  if (profile.phone) {
+    await mrcleanClient.functions.invoke("claim-public-order", { body: { phone: profile.phone } });
+  }
   document.querySelector("#customerName").textContent = profile.full_name || profile.email;
   document.querySelector("#welcomeName").textContent = (profile.full_name || profile.email).split(" ")[0];
   document.querySelector("#customerEmail").textContent = profile.email || user.email;
