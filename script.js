@@ -158,19 +158,27 @@ document.addEventListener("keydown", (event) => {
 form.addEventListener("submit", (event) => {
   event.preventDefault();
   const data = new FormData(form);
-  const orders = readStorage(ordersKey, []);
-  orders.unshift({
-    id: Date.now(),
+  status.textContent = "Buyurtma yuborilmoqda...";
+  const payload = {
     name: data.get("name").trim(),
     phone: data.get("phone").trim(),
     service: data.get("service"),
-    message: data.get("message").trim(),
-    status: "Yangi",
-    createdAt: new Date().toISOString()
-  });
-  localStorage.setItem(ordersKey, JSON.stringify(orders));
-  status.textContent = "Rahmat! Buyurtmangiz admin panelga yuborildi.";
-  form.reset();
+    message: data.get("message").trim()
+  };
+  if (!window.mrcleanSupabase) {
+    status.textContent = "Supabase ulanmagan. Sahifani yangilang.";
+    return;
+  }
+  window.mrcleanSupabase.functions.invoke("create-public-order", { body: payload })
+    .then(({ data: result, error }) => {
+      if (error) throw error;
+      if (!result?.ok) throw new Error("Buyurtma qabul qilinmadi.");
+      status.textContent = "Rahmat! Buyurtmangiz admin panelga yuborildi.";
+      form.reset();
+    })
+    .catch((error) => {
+      status.textContent = `Buyurtma yuborilmadi: ${error.message || "Server xatosi"}`;
+    });
 });
 
 menuToggle.addEventListener("click", () => {

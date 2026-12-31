@@ -29,7 +29,7 @@ create table if not exists public.profiles (
 
 create table if not exists public.orders (
   id uuid primary key default gen_random_uuid(),
-  customer_id uuid not null references public.profiles(id) on delete cascade,
+  customer_id uuid references public.profiles(id) on delete cascade,
   phone text,
   service text not null,
   customer_note text,
@@ -88,6 +88,8 @@ create table if not exists public.settings (
   value jsonb not null default '{}'::jsonb,
   updated_at timestamptz not null default now()
 );
+
+alter table public.orders alter column customer_id drop not null;
 
 create index if not exists orders_customer_id_idx on public.orders(customer_id);
 create index if not exists orders_status_idx on public.orders(status);
