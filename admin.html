@@ -31,10 +31,15 @@
       <nav>
         <button class="nav-item active" data-view="dashboard">▦ <span>Dashboard</span></button>
         <button class="nav-item" data-view="orders">▤ <span>Buyurtmalar</span><b id="orderBadge">0</b></button>
+        <button class="nav-item" data-view="waiting">◷ <span>Kutayotgan mijozlar</span></button>
+        <button class="nav-item" data-view="washing">◉ <span>Yuvish jarayonida</span></button>
+        <button class="nav-item" data-view="ready">✓ <span>Tayyor</span></button>
+        <button class="nav-item" data-view="chat">✉ <span>Chat</span></button>
         <button class="nav-item" data-view="services">◇ <span>Xizmatlar</span></button>
         <button class="nav-item" data-view="prices">₽ <span>Narxlar</span></button>
         <button class="nav-item" data-view="customers">♙ <span>Mijozlar</span></button>
         <button class="nav-item" data-view="settings">⚙ <span>Sozlamalar</span></button>
+        <button class="nav-item" data-view="reports">▥ <span>Hisobot</span></button>
       </nav>
       <button class="logout" id="logoutBtn">↪ Chiqish</button>
     </aside>
@@ -65,6 +70,29 @@
         <div class="panel table-wrap"><table><thead><tr><th>№</th><th>Mijoz</th><th>Telefon</th><th>Xizmat</th><th>Izoh</th><th>Holat</th><th>Sana</th><th>Amal</th></tr></thead><tbody id="ordersTable"></tbody></table></div>
       </section>
 
+      <section class="view" id="waiting">
+        <div class="view-head"><div><h1>Kutayotgan mijozlar</h1><p>Mijoz tashlab ketgan kiyimlarni tasdiqlash.</p></div></div>
+        <div class="panel table-wrap"><table><thead><tr><th>№</th><th>Mijoz</th><th>Xizmat</th><th>Izoh</th><th>Rasmlar</th><th>Amal</th></tr></thead><tbody id="waitingOrdersTable"></tbody></table></div>
+      </section>
+
+      <section class="view" id="washing">
+        <div class="view-head"><div><h1>Yuvish jarayonida</h1><p>Jarayonni tayyor holatiga o‘tkazish.</p></div></div>
+        <div class="panel table-wrap"><table><thead><tr><th>№</th><th>Mijoz</th><th>Xizmat</th><th>Telefon</th><th>Amal</th></tr></thead><tbody id="washingOrdersTable"></tbody></table></div>
+      </section>
+
+      <section class="view" id="ready">
+        <div class="view-head"><div><h1>Tayyor</h1><p>Narx belgilash va olib ketishni tasdiqlash.</p></div></div>
+        <div class="panel table-wrap"><table><thead><tr><th>№</th><th>Mijoz</th><th>Xizmat</th><th>Narx</th><th>Amal</th></tr></thead><tbody id="readyOrdersTable"></tbody></table></div>
+      </section>
+
+      <section class="view" id="chat">
+        <div class="view-head"><div><h1>Mijozlar bilan chat</h1><p>Buyurtma bo‘yicha real-time suhbat.</p></div></div>
+        <div class="dashboard-grid">
+          <div class="panel" id="chatOrdersList"></div>
+          <div class="panel chat-panel"><div id="chatMessages" class="messages"></div><form id="chatForm" class="chat-form"><input id="chatInput" placeholder="Xabar yozing..." autocomplete="off"><button type="submit">Yuborish</button></form></div>
+        </div>
+      </section>
+
       <section class="view" id="services">
         <div class="view-head"><div><h1>Xizmatlar</h1><p>Saytdagi xizmatlar ro‘yxatini boshqarish.</p></div><button class="primary" id="addService">+ Xizmat qo‘shish</button></div>
         <div class="panel table-wrap"><table><thead><tr><th>№</th><th>Nomi</th><th>Tavsifi</th><th>Amal</th></tr></thead><tbody id="servicesTable"></tbody></table></div>
@@ -77,12 +105,14 @@
 
       <section class="view" id="customers">
         <div class="view-head"><div><h1>Mijozlar</h1><p>Buyurtmalar asosida yaratilgan mijozlar ro‘yxati.</p></div></div>
-        <div class="panel table-wrap"><table><thead><tr><th>№</th><th>Ism</th><th>Telefon</th><th>Buyurtmalar</th><th>Oxirgi buyurtma</th></tr></thead><tbody id="customersTable"></tbody></table></div>
+        <div class="panel table-wrap"><table><thead><tr><th>№</th><th>Mijoz</th><th>Google email</th><th>Google ID</th><th>Buyurtmalar</th><th>Oxirgi buyurtma</th></tr></thead><tbody id="customersTable"></tbody></table></div>
       </section>
 
       <section class="view" id="settings">
         <div class="view-head"><div><h1>Sozlamalar</h1><p>Saytdagi aloqa ma’lumotlarini tahrirlash.</p></div></div>
         <form class="panel settings-form" id="settingsForm">
+          <label>Brand nomi<input name="brandName" required></label>
+          <label>Brand rasmi<input name="brandImage" type="file" accept="image/*"></label>
           <label>Telefon ko‘rinishi<input name="phone" required></label>
           <label>Telefon linki (faqat raqam)<input name="phoneLink" required></label>
           <label>Email<input name="email" type="email" required></label>
@@ -91,6 +121,17 @@
           <label>Telegram URL<input name="telegram"></label>
           <button class="primary" type="submit">Saqlash</button><small id="settingsStatus"></small>
         </form>
+      </section>
+
+      <section class="view" id="reports">
+        <div class="view-head"><div><h1>Hisobot</h1><p>To‘lov qilingan buyurtmalar summasi.</p></div></div>
+        <div class="stats">
+          <article><span>1 haftalik</span><strong id="reportWeek">0</strong><small>so‘m</small></article>
+          <article><span>1 oylik</span><strong id="reportMonth">0</strong><small>so‘m</small></article>
+          <article><span>6 oylik</span><strong id="report6Month">0</strong><small>so‘m</small></article>
+          <article><span>1 yillik</span><strong id="reportYear">0</strong><small>so‘m</small></article>
+        </div>
+        <div class="panel"><h2>Summalar grafigi</h2><div id="reportChart" class="report-chart"></div></div>
       </section>
     </main>
   </div>
@@ -103,6 +144,10 @@
       <div class="dialog-actions"><button type="button" id="dialogCancel">Bekor qilish</button><button class="primary" type="submit">Saqlash</button></div>
     </form>
   </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="supabase-client.js"></script>
   <script src="admin.js"></script>
+  <script src="admin-supabase.js"></script>
 </body>
 </html>

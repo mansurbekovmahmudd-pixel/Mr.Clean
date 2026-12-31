@@ -14,8 +14,8 @@
   <header class="header" id="top">
     <div class="container nav">
       <a class="brand" href="#top" aria-label="Mr.clean bosh sahifa">
-        <span class="brand-mark">M</span>
-        <span>Mr.clean</span>
+        <span class="brand-mark" data-setting="brandImage">M</span>
+        <span data-setting="brandName">Mr.clean</span>
       </a>
       <button class="menu-toggle" type="button" aria-label="Menyuni ochish" aria-expanded="false">
         <span></span><span></span><span></span>
@@ -25,6 +25,7 @@
         <a href="#process">Qanday ishlaydi</a>
         <a href="#pricing">Narxlar</a>
         <a href="#contact">Aloqa</a>
+        <a href="customer.html">Mijoz kirish</a>
         <a class="admin-nav-link" href="admin.html">Admin panel</a>
       </nav>
       <button class="btn btn-dark nav-order" type="button" data-open-order>Buyurtma berish</button>
@@ -155,7 +156,7 @@
 
   <footer>
     <div class="container footer-grid">
-      <div><a class="brand footer-brand" href="#top"><span class="brand-mark">M</span><span>Mr.clean</span></a><p>Kiyim va oyoq kiyimlarni professional tozalash va parvarish qilish xizmati.</p></div>
+      <div><a class="brand footer-brand" href="#top"><span class="brand-mark" data-setting="brandImage">M</span><span data-setting="brandName">Mr.clean</span></a><p>Kiyim va oyoq kiyimlarni professional tozalash va parvarish qilish xizmati.</p></div>
       <div><h4>Menyu</h4><a href="#services">Xizmatlar</a><a href="#process">Qanday ishlaydi</a><a href="#pricing">Narxlar</a></div>
       <div><h4>Aloqa</h4><a data-setting="phone" href="tel:+998000000000">+998 (00) 000-00-00</a><a data-setting="email" href="mailto:info@mrclean.uz">info@mrclean.uz</a><span data-setting="address">Toshkent, O‘zbekiston</span></div>
       <div><h4>Ijtimoiy tarmoqlar</h4><a data-setting="instagram" href="#" aria-label="Instagram">Instagram</a><a data-setting="telegram" href="#" aria-label="Telegram">Telegram</a><a href="admin.html">Admin panel</a></div>
@@ -181,6 +182,9 @@
     </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="supabase-client.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

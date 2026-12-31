@@ -12,7 +12,7 @@ const defaults = {
     {name:"Kurtka / palto",price:"75 000 so‘mdan"},
     {name:"Sumka / aksessuar",price:"45 000 so‘mdan"}
   ],
-  settings:{phone:"+998 (00) 000-00-00",phoneLink:"+998000000000",email:"info@mrclean.uz",address:"Toshkent, O‘zbekiston",instagram:"#",telegram:"#"}
+  settings:{brandName:"Mr.clean",brandImage:"",phone:"+998 (00) 000-00-00",phoneLink:"+998000000000",email:"info@mrclean.uz",address:"Toshkent, O‘zbekiston",instagram:"#",telegram:"#"}
 };
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))||fallback}catch{return fallback}};
 const write=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
@@ -33,8 +33,6 @@ function showApp(){
   adminApp.classList.add("enter");
   setTimeout(()=>{loginScreen.hidden=true;renderAll()},450);
 }
-loginForm.addEventListener("submit",e=>{e.preventDefault();if(document.querySelector("#loginName").value==="mrclean"&&document.querySelector("#loginPassword").value==="mrclean"){showApp()}else loginError.textContent="Login yoki parol noto‘g‘ri.";});
-document.querySelector("#logoutBtn").addEventListener("click",()=>location.reload());
 document.querySelector("#mobileMenu").addEventListener("click",()=>sidebar.classList.toggle("open"));
 
 function switchView(id){views.forEach(v=>v.classList.toggle("active",v.id===id));navItems.forEach(n=>n.classList.toggle("active",n.dataset.view===id));pageTitle.textContent=navItems.find(n=>n.dataset.view===id)?.textContent.trim().replace(/^[^\w]+/,"")||id;sidebar.classList.remove("open");}
@@ -64,10 +62,7 @@ function bindCrud(type){document.querySelectorAll(`[data-edit-${type}]`).forEach
 function openDialog(type,index=-1){dialogMode=type;dialogIndex=index;const item=index>=0?(type==="service"?services():prices())[index]:null;document.querySelector("#dialogTitle").textContent=index>=0?"Tahrirlash":"Qo‘shish";dialogFields.innerHTML=type==="service"?`<label>Xizmat nomi<input name="name" value="${escapeHtml(item?.name||"")}" required></label><label>Tavsif<textarea name="description" rows="3" required>${escapeHtml(item?.description||"")}</textarea></label>`:`<label>Xizmat nomi<input name="name" value="${escapeHtml(item?.name||"")}" required></label><label>Narx<input name="price" value="${escapeHtml(item?.price||"")}" required></label>`;dialog.hidden=false;}
 dialogForm.addEventListener("submit",e=>{e.preventDefault();const data=new FormData(dialogForm),item={name:data.get("name").trim()};if(dialogMode==="service")item.description=data.get("description").trim();else item.price=data.get("price").trim();const list=dialogMode==="service"?services():prices();if(dialogIndex>=0)list[dialogIndex]=item;else list.push(item);write(dialogMode==="service"?keys.services:keys.prices,list);dialog.hidden=true;renderAll();});
 document.querySelector("#dialogCancel").addEventListener("click",()=>dialog.hidden=true);document.querySelector(".dialog-backdrop").addEventListener("click",()=>dialog.hidden=true);
-document.querySelector("#addService").addEventListener("click",()=>openDialog("service"));document.querySelector("#addPrice").addEventListener("click",()=>openDialog("price"));
-document.querySelector("#clearOrders").addEventListener("click",()=>{if(confirm("Barcha buyurtmalarni o‘chirish?")){write(keys.orders,[]);renderAll()}});
 function loadSettings(){const s=settings();Object.keys(s).forEach(k=>{const el=document.querySelector(`#settingsForm [name="${k}"]`);if(el)el.value=s[k]});}
-document.querySelector("#settingsForm").addEventListener("submit",e=>{e.preventDefault();const data=new FormData(e.target),value={};for(const [k,v]of data)value[k]=v.trim();write(keys.settings,value);document.querySelector("#settingsStatus").textContent="Sozlamalar saqlandi.";});
 function renderAll(){renderDashboard();renderOrders();renderCustomers();renderServices();renderPrices();loadSettings();}
 document.querySelector("#todayDate").textContent=new Date().toLocaleDateString("uz-UZ",{weekday:"long",day:"numeric",month:"long"});
 renderAll();

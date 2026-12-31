@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mr.clean — Mijoz paneli</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="customer.css">
+</head>
+<body>
+  <section class="login-screen" id="loginScreen">
+    <div class="login-card">
+      <a class="brand" href="index.html"><span>M</span><strong>Mr.clean</strong></a>
+      <h1>Mijoz paneli</h1>
+      <p>Google akkauntingiz bilan kiring. Buyurtmalar, chat va rasmlar bitta joyda.</p>
+      <button class="google-btn" id="googleLogin"><span>G</span> Google bilan kirish</button>
+      <small id="loginError" role="alert"></small>
+      <a class="back-link" href="index.html">← Saytga qaytish</a>
+    </div>
+  </section>
+
+  <div class="customer-app" id="customerApp" hidden>
+    <header class="customer-header">
+      <a class="brand" href="index.html"><span>M</span><strong>Mr.clean</strong></a>
+      <div class="profile"><img id="avatar" alt=""><div><strong id="customerName"></strong><small id="customerEmail"></small></div><button id="logoutBtn">Chiqish</button></div>
+    </header>
+    <main>
+      <section class="welcome">
+        <div><span class="kicker">MIJOZ PANELI</span><h1>Salom, <span id="welcomeName"></span>!</h1><p>Buyurtmangizni yarating, admin bilan chat qiling va rasmlar yuboring.</p></div>
+        <button class="primary" id="newOrderBtn">+ Yangi buyurtma</button>
+      </section>
+      <section class="layout">
+        <aside class="orders-panel">
+          <h2>Buyurtmalar</h2>
+          <div id="ordersList"></div>
+        </aside>
+        <section class="work-panel" id="workPanel">
+          <div class="empty-state" id="emptyState"><strong>Buyurtmani tanlang</strong><span>Chat, rasmlar va holat shu yerda ko‘rinadi.</span></div>
+          <div id="orderWorkspace" hidden>
+            <div class="order-head"><div><small id="orderService"></small><h2 id="orderTitle"></h2></div><span class="status" id="orderStatus"></span></div>
+            <div class="workspace-grid">
+              <section class="chat-card">
+                <h3>Admin bilan chat</h3>
+                <div class="messages" id="messages"></div>
+                <form class="chat-form" id="chatForm">
+                  <input id="chatInput" placeholder="Xabar yozing..." autocomplete="off">
+                  <label class="image-btn" title="Rasm yuborish">＋<input id="chatImage" type="file" accept="image/*" hidden></label>
+                  <button type="submit">Yuborish</button>
+                </form>
+              </section>
+              <section class="images-card">
+                <h3>Kiyim rasmlari <small>maksimal 5 ta</small></h3>
+                <label class="upload-zone">Rasm tanlang yoki tortib olib keling<input id="orderImages" type="file" accept="image/*" multiple hidden></label>
+                <div class="image-grid" id="imageGrid"></div>
+              </section>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+  </section>
+
+  <div class="dialog" id="orderDialog" hidden>
+    <div class="dialog-backdrop" data-close-order></div>
+    <form class="dialog-card" id="orderForm">
+      <h2>Yangi buyurtma</h2>
+      <label>Xizmat turi<select name="service" required><option value="">Tanlang</option><option>Oyoq kiyimlarni tozalash</option><option>Kiyimlarni kimyoviy tozalash</option><option>Sumka va aksessuarlar</option></select></label>
+      <label>Telefon<input name="phone" type="tel" required></label>
+      <label>Izoh<textarea name="note" rows="4" placeholder="Nima yuvish kerak?"></textarea></label>
+      <div class="dialog-actions"><button type="button" data-close-order>Bekor qilish</button><button class="primary" type="submit">Buyurtma yaratish</button></div>
+      <small id="orderStatusText"></small>
+    </form>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="supabase-client.js"></script>
+  <script src="customer.js"></script>
+</body>
+</html>

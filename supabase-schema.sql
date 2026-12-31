@@ -68,6 +68,27 @@ create table if not exists public.payments (
   created_at timestamptz not null default now()
 );
 
+create table if not exists public.services (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  description text,
+  active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.prices (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  price text not null,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.settings (
+  key text primary key,
+  value jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
 create index if not exists orders_customer_id_idx on public.orders(customer_id);
 create index if not exists orders_status_idx on public.orders(status);
 create index if not exists messages_order_id_created_idx on public.messages(order_id, created_at);
@@ -121,7 +142,7 @@ as $$
 begin
   if old.role is distinct from new.role and not public.is_admin() then
     raise exception 'Only an admin can change a profile role';
-  end;
+  end if;
   return new;
 end;
 $$;
@@ -141,6 +162,9 @@ alter table public.orders enable row level security;
 alter table public.order_images enable row level security;
 alter table public.messages enable row level security;
 alter table public.payments enable row level security;
+alter table public.services enable row level security;
+alter table public.prices enable row level security;
+alter table public.settings enable row level security;
 
 drop policy if exists "profiles_select_own_or_admin" on public.profiles;
 create policy "profiles_select_own_or_admin" on public.profiles
@@ -221,6 +245,24 @@ for select using (
 drop policy if exists "payments_admin_all" on public.payments;
 create policy "payments_admin_all" on public.payments
 for all using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "services_public_select" on public.services;
+create policy "services_public_select" on public.services for select using (true);
+
+drop policy if exists "services_admin_all" on public.services;
+create policy "services_admin_all" on public.services for all using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "prices_public_select" on public.prices;
+create policy "prices_public_select" on public.prices for select using (true);
+
+drop policy if exists "prices_admin_all" on public.prices;
+create policy "prices_admin_all" on public.prices for all using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "settings_public_select" on public.settings;
+create policy "settings_public_select" on public.settings for select using (true);
+
+drop policy if exists "settings_admin_all" on public.settings;
+create policy "settings_admin_all" on public.settings for all using (public.is_admin()) with check (public.is_admin());
 
 create or replace view public.revenue_summary as
 select

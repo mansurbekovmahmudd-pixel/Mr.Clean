@@ -16,7 +16,9 @@ const defaultSettings = {
   email: "info@mrclean.uz",
   address: "Toshkent, O‘zbekiston",
   instagram: "#",
-  telegram: "#"
+  telegram: "#",
+  brandName: "Mr.clean",
+  brandImage: ""
 };
 
 function readStorage(key, fallback) {
@@ -27,8 +29,8 @@ function readStorage(key, fallback) {
   }
 }
 
-function applySettings() {
-  const settings = { ...defaultSettings, ...readStorage(settingsKey, {}) };
+function applySettings(remoteSettings = {}) {
+  const settings = { ...defaultSettings, ...readStorage(settingsKey, {}), ...remoteSettings };
   document.querySelectorAll("[data-setting]").forEach((element) => {
     const key = element.dataset.setting;
     if (key === "phone") {
@@ -39,6 +41,16 @@ function applySettings() {
       element.href = `mailto:${settings.email}`;
     } else if (key === "instagram" || key === "telegram") {
       element.href = settings[key] || "#";
+    } else if (key === "brandName") {
+      element.textContent = settings.brandName || "Mr.clean";
+    } else if (key === "brandImage") {
+      if (settings.brandImage) {
+        element.innerHTML = `<img src="${settings.brandImage}" alt="Mr.clean brand">`;
+        element.classList.add("has-image");
+      } else {
+        element.textContent = "M";
+        element.classList.remove("has-image");
+      }
     } else {
       element.textContent = settings[key];
     }
@@ -46,6 +58,21 @@ function applySettings() {
 }
 
 applySettings();
+
+async function applySupabaseSettings() {
+  if (!window.mrcleanSupabase) return;
+  const { data } = await window.mrcleanSupabase.from("settings").select("value").eq("key", "site").maybeSingle();
+  if (data?.value) {
+    const remote = { ...data.value };
+    if (remote.brandImage && !remote.brandImage.startsWith("http")) {
+      const { data: signed } = await window.mrcleanSupabase.storage.from("mrclean-images").createSignedUrl(remote.brandImage, 3600);
+      remote.brandImage = signed?.signedUrl || "";
+    }
+    applySettings(remote);
+  }
+}
+
+applySupabaseSettings();
 
 function renderWebsiteData() {
   const serviceGrid = document.querySelector("[data-service-grid]");
@@ -77,6 +104,36 @@ function renderWebsiteData() {
 }
 
 renderWebsiteData();
+
+async function renderSupabaseWebsiteData() {
+  if (!window.mrcleanSupabase) return;
+  const [{ data: siteServices }, { data: sitePrices }] = await Promise.all([
+    window.mrcleanSupabase.from("services").select("*").eq("active", true).order("created_at"),
+    window.mrcleanSupabase.from("prices").select("*").order("created_at")
+  ]);
+  const serviceGrid = document.querySelector("[data-service-grid]");
+  const priceTable = document.querySelector("[data-price-table]");
+  const serviceSelect = document.querySelector("#serviceSelect");
+  if (siteServices?.length && serviceGrid) {
+    serviceGrid.innerHTML = siteServices.map((service, index) => `
+      <article class="service-card ${index === 0 ? "featured" : ""}">
+        <span class="service-number">${String(index + 1).padStart(2, "0")}</span>
+        <div class="service-icon">${index === 0 ? "♕" : index === 1 ? "◈" : "◇"}</div>
+        <h3>${service.name}</h3><p>${service.description}</p>
+        <button type="button" data-open-order>Buyurtma <span>→</span></button>
+      </article>
+    `).join("");
+    serviceGrid.querySelectorAll("[data-open-order]").forEach((button) => button.addEventListener("click", openModal));
+  }
+  if (siteServices?.length && serviceSelect) {
+    serviceSelect.innerHTML = '<option value="">Tanlang</option>' + siteServices.map((service) => `<option>${service.name}</option>`).join("");
+  }
+  if (sitePrices?.length && priceTable) {
+    priceTable.innerHTML = sitePrices.map((price) => `<div class="price-row"><span>${price.name}</span><strong>${price.price}</strong></div>`).join("");
+  }
+}
+
+renderSupabaseWebsiteData();
 
 function openModal() {
   modal.classList.add("open");
