@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mr.clean — Admin panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <section class="login-screen" id="loginScreen">
+    <div class="login-card">
+      <div class="login-logo"><span>M</span><strong>Mr.clean</strong></div>
+      <h1>Admin panel</h1>
+      <p>Davom etish uchun login va parolni kiriting.</p>
+      <form id="loginForm">
+        <label>Login<input type="text" id="loginName" autocomplete="username" required></label>
+        <label>Parol<input type="password" id="loginPassword" autocomplete="current-password" required></label>
+        <button type="submit">Kirish →</button>
+        <small id="loginError" role="alert"></small>
+      </form>
+      <a href="index.html">← Saytga qaytish</a>
+    </div>
+  </section>
+
+  <div class="admin-app" id="adminApp" hidden>
+    <aside class="sidebar">
+      <a class="sidebar-brand" href="index.html"><span>M</span><strong>Mr.clean</strong></a>
+      <nav>
+        <button class="nav-item active" data-view="dashboard">▦ <span>Dashboard</span></button>
+        <button class="nav-item" data-view="orders">▤ <span>Buyurtmalar</span><b id="orderBadge">0</b></button>
+        <button class="nav-item" data-view="services">◇ <span>Xizmatlar</span></button>
+        <button class="nav-item" data-view="prices">₽ <span>Narxlar</span></button>
+        <button class="nav-item" data-view="customers">♙ <span>Mijozlar</span></button>
+        <button class="nav-item" data-view="settings">⚙ <span>Sozlamalar</span></button>
+      </nav>
+      <button class="logout" id="logoutBtn">↪ Chiqish</button>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Menyuni ochish">☰</button>
+        <div><small>Admin panel</small><strong id="pageTitle">Dashboard</strong></div>
+        <a href="index.html" target="_blank">Saytni ko‘rish ↗</a>
+      </header>
+
+      <section class="view active" id="dashboard">
+        <div class="welcome"><div><h1>Xush kelibsiz, Admin!</h1><p>Mr.clean saytining umumiy holati.</p></div><span id="todayDate"></span></div>
+        <div class="stats">
+          <article><span>Jami buyurtmalar</span><strong id="totalOrders">0</strong><small>Hamma vaqt</small></article>
+          <article><span>Yangi buyurtmalar</span><strong id="newOrders">0</strong><small>Kutilayotgan</small></article>
+          <article><span>Mijozlar</span><strong id="totalCustomers">0</strong><small>Unikal telefonlar</small></article>
+          <article><span>Xizmatlar</span><strong id="totalServices">0</strong><small>Faol xizmatlar</small></article>
+        </div>
+        <div class="dashboard-grid">
+          <article class="panel"><h2>So‘nggi buyurtmalar</h2><div id="recentOrders"></div></article>
+          <article class="panel quick"><h2>Tezkor amallar</h2><button data-go="orders">Buyurtmalarni ko‘rish →</button><button data-go="services">Xizmat qo‘shish →</button><button data-go="settings">Aloqa sozlamalari →</button></article>
+        </div>
+      </section>
+
+      <section class="view" id="orders">
+        <div class="view-head"><div><h1>Buyurtmalar</h1><p>Saytdan kelgan buyurtmalarni boshqarish.</p></div><button class="primary" id="clearOrders">Barchasini o‘chirish</button></div>
+        <div class="panel table-wrap"><table><thead><tr><th>№</th><th>Mijoz</th><th>Telefon</th><th>Xizmat</th><th>Izoh</th><th>Holat</th><th>Sana</th><th>Amal</th></tr></thead><tbody id="ordersTable"></tbody></table></div>
+      </section>
+
+      <section class="view" id="services">
+        <div class="view-head"><div><h1>Xizmatlar</h1><p>Saytdagi xizmatlar ro‘yxatini boshqarish.</p></div><button class="primary" id="addService">+ Xizmat qo‘shish</button></div>
+        <div class="panel table-wrap"><table><thead><tr><th>№</th><th>Nomi</th><th>Tavsifi</th><th>Amal</th></tr></thead><tbody id="servicesTable"></tbody></table></div>
+      </section>
+
+      <section class="view" id="prices">
+        <div class="view-head"><div><h1>Narxlar</h1><p>Saytdagi narxlar ro‘yxatini boshqarish.</p></div><button class="primary" id="addPrice">+ Narx qo‘shish</button></div>
+        <div class="panel table-wrap"><table><thead><tr><th>№</th><th>Xizmat</th><th>Narx</th><th>Amal</th></tr></thead><tbody id="pricesTable"></tbody></table></div>
+      </section>
+
+      <section class="view" id="customers">
+        <div class="view-head"><div><h1>Mijozlar</h1><p>Buyurtmalar asosida yaratilgan mijozlar ro‘yxati.</p></div></div>
+        <div class="panel table-wrap"><table><thead><tr><th>№</th><th>Ism</th><th>Telefon</th><th>Buyurtmalar</th><th>Oxirgi buyurtma</th></tr></thead><tbody id="customersTable"></tbody></table></div>
+      </section>
+
+      <section class="view" id="settings">
+        <div class="view-head"><div><h1>Sozlamalar</h1><p>Saytdagi aloqa ma’lumotlarini tahrirlash.</p></div></div>
+        <form class="panel settings-form" id="settingsForm">
+          <label>Telefon ko‘rinishi<input name="phone" required></label>
+          <label>Telefon linki (faqat raqam)<input name="phoneLink" required></label>
+          <label>Email<input name="email" type="email" required></label>
+          <label>Manzil<input name="address" required></label>
+          <label>Instagram URL<input name="instagram"></label>
+          <label>Telegram URL<input name="telegram"></label>
+          <button class="primary" type="submit">Saqlash</button><small id="settingsStatus"></small>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <div class="dialog" id="dialog" hidden>
+    <div class="dialog-backdrop"></div>
+    <form class="dialog-card" id="dialogForm">
+      <h2 id="dialogTitle"></h2>
+      <div id="dialogFields"></div>
+      <div class="dialog-actions"><button type="button" id="dialogCancel">Bekor qilish</button><button class="primary" type="submit">Saqlash</button></div>
+    </form>
+  </div>
+  <script src="admin.js"></script>
+</body>
+</html>
