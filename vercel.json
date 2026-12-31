@@ -1,0 +1,12 @@
+{
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/customer", "destination": "/customer.html" },
+    { "source": "/admin", "destination": "/admin.html" }
+  ],
+  "redirects": [
+    { "source": "/customer.html", "destination": "/customer", "permanent": true },
+    { "source": "/admin.html", "destination": "/admin", "permanent": true }
+  ]
+}
